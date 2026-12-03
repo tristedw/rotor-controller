@@ -1,0 +1,4 @@
+build/
+.DS_Store
+rotor-prefs.json
+rotor-server.log

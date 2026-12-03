@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --face: #dde3e8;
+    --plate: #f3f5f7;
+    --ink: #1a2633;
+    --soft: #5a6878;
+    --rule: #bcc6cf;
+    --hair: #dfe4e9;
+    --glass: #0f1c24;
+    --glass-ink: #cfe3ea;
+    --glass-dim: #4d6672;
+    --glass-line: #1d3340;
+    --signal: #f06a1d;
+    --ok: #2e7d5b;
+    --warn: #b4540f;
+    --bad: #9a2f12;
+    --radius-s: 6px;
+    --radius-l: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--face); color: var(--ink);
+    font: 400 15px/1.55 "Poppins", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 40px; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin: 0; line-height: 1.2; }
+  header p { margin: 2px 0 0; color: var(--soft); font-size: 14px; }
+  .status { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--plate); border: 1px solid var(--rule); font-size: 13px; color: var(--soft); white-space: nowrap; }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); flex: none; }
+  .chip.ok i { background: var(--ok); }
+  .chip.run i { background: var(--signal); }
+  .chip.warn { color: var(--warn); border-color: #e2b58f; }
+  .chip.warn i { background: var(--warn); }
+  .chip b { font-weight: 500; color: var(--ink); }
+
+  .notice { display: none; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: #fbeee3; border: 1px solid #e2b58f; color: #6b3208; border-radius: var(--radius-s); padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }
+  .notice.show { display: flex; }
+
+  /* the glass: dial on the left, readout on the right */
+  .display { background: var(--glass); color: var(--glass-ink); border-radius: var(--radius-l); box-shadow: inset 0 0 0 1px #000, inset 0 2px 14px rgba(0,0,0,.55), 0 1px 0 #fff; padding: 24px; display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 28px; align-items: center; }
+  .dial { width: 100%; aspect-ratio: 1; display: block; cursor: crosshair; touch-action: none; }
+  .dial text { font-family: "Poppins", sans-serif; fill: var(--glass-dim); }
+  .dial .card { fill: var(--glass-ink); font-weight: 600; }
+  .dial:focus-visible { outline: 3px solid rgba(240,106,29,.45); outline-offset: 4px; border-radius: 50%; }
+  .readout { min-width: 0; }
+  .heading { font-size: 88px; font-weight: 500; line-height: .9; letter-spacing: -0.04em; }
+  .heading sup { font-size: 34px; font-weight: 400; vertical-align: top; position: relative; top: 8px; margin-left: 2px; color: var(--glass-dim); }
+  .compass { font-size: 15px; color: var(--glass-dim); margin-top: 8px; }
+  .compass b { color: var(--glass-ink); font-weight: 500; }
+  .moving { color: var(--signal); }
+  .travel { margin-top: 22px; }
+  .travel .lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--glass-dim); margin-bottom: 6px; }
+  .bar { position: relative; height: 10px; border-radius: 5px; background: var(--glass-line); overflow: hidden; }
+  .bar .ovl { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, #24404f 0 4px, transparent 4px 8px); }
+  .bar .pos { position: absolute; top: -3px; width: 3px; height: 16px; background: var(--signal); border-radius: 2px; transform: translateX(-50%); }
+  .bar .tgt { position: absolute; top: 0; width: 2px; height: 10px; background: var(--glass-ink); transform: translateX(-50%); opacity: .7; }
+  .facts { margin-top: 16px; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 28px; font-size: 13px; color: var(--glass-dim); }
+  .facts b { display: block; font-size: 18px; font-weight: 500; color: var(--glass-ink); }
+
+  /* control deck */
+  .deck { margin-top: 22px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; }
+  .tool { background: var(--plate); border: 1px solid var(--rule); border-radius: var(--radius-l); padding: 18px 22px 20px; }
+  h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
+  .tool > p, .group > p { margin: 0 0 14px; color: var(--soft); font-size: 13px; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row + .row { margin-top: 12px; }
+
+  .btn { font: 500 14px "Poppins", sans-serif; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: var(--radius-s); height: 36px; min-width: 36px; padding: 0 14px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary:hover { background: #263646; }
+  .btn.danger { color: var(--bad); }
+  .btn.danger:hover { border-color: var(--bad); }
+  .btn:disabled { opacity: .45; cursor: default; border-color: var(--rule); }
+  .btn.held { background: var(--signal); border-color: var(--signal); color: #fff; }
+  .stop { width: 100%; height: 52px; font-size: 17px; font-weight: 600; letter-spacing: .02em; background: var(--signal); border: 0; color: #fff; border-radius: var(--radius-s); cursor: pointer; margin-top: 14px; }
+  .stop:hover { background: #d85a12; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(240,106,29,.45); outline-offset: 1px; }
+  input[type=number], input[type=text], select { font: 400 14px "Poppins", sans-serif; color: var(--ink); height: 36px; padding: 0 10px; border: 1px solid var(--rule); border-radius: var(--radius-s); background: #fff; }
+  input[type=number] { width: 92px; }
+  #go_deg { width: 110px; font-size: 16px; font-weight: 500; }
+
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .presets .btn { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; padding: 0 6px; }
+  .presets .btn small { font-size: 11px; font-weight: 400; color: var(--soft); }
+  .presets .btn.user { border-style: dashed; }
+  .jog { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .jog .btn { height: 44px; }
+
+  .steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .steps li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--soft); }
+  .steps li i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--rule); flex: none; display: grid; place-items: center; font-style: normal; font-size: 11px; }
+  .steps li.done { color: var(--ink); }
+  .steps li.done i { border-color: var(--ok); background: var(--ok); color: #fff; }
+  .steps li.now { color: var(--ink); font-weight: 500; }
+  .steps li.now i { border-color: var(--signal); box-shadow: 0 0 0 3px rgba(240,106,29,.25); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+  th { text-align: left; font-weight: 500; color: var(--soft); font-size: 12.5px; padding: 0 0 6px; border-bottom: 1px solid var(--rule); }
+  td { padding: 7px 0; border-bottom: 1px solid var(--hair); }
+  td:last-child, th:last-child { text-align: right; }
+  td button { font: 500 12.5px "Poppins", sans-serif; background: none; border: 0; color: var(--bad); cursor: pointer; padding: 2px 4px; }
+  .empty { color: var(--soft); font-size: 13px; padding: 10px 0; }
+
+  /* settings */
+  .settings { margin-top: 22px; background: var(--plate); border: 1px solid var(--rule); border-radius: var(--radius-l); display: grid; grid-template-columns: repeat(3, 1fr); }
+  .group { padding: 20px 22px 22px; border-left: 1px solid var(--rule); }
+  .group:first-child { border-left: 0; }
+  .ctl { padding: 11px 0; border-top: 1px solid var(--hair); }
+  .ctl:first-of-type { border-top: 0; }
+  .ctl .row { justify-content: space-between; flex-wrap: nowrap; }
+  .ctl label { font-weight: 500; font-size: 14px; }
+  .unit { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); }
+  .hint { margin: 4px 0 0; font-size: 12.5px; color: var(--soft); line-height: 1.45; }
+  .saved { color: var(--ok); font-size: 12px; margin-left: 6px; opacity: 0; transition: opacity .2s; }
+  .saved.show { opacity: 1; }
+
+  .log { margin-top: 22px; display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 0 4px; }
+  .log > div > p { color: var(--soft); font-size: 13px; margin: 4px 0 0; }
+  .lines { font-size: 13px; max-height: 210px; overflow: auto; background: var(--plate); border: 1px solid var(--rule); border-radius: var(--radius-s); padding: 8px 12px; }
+  .lines div { display: flex; gap: 14px; padding: 2px 0; }
+  .lines span { color: var(--soft); flex: none; }
+
+  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--soft); }
+  footer strong { color: var(--ink); font-weight: 600; }
+  footer a { color: inherit; text-underline-offset: 3px; }
+
+  @media (max-width: 900px) {
+    .display { grid-template-columns: 1fr; justify-items: center; }
+    .readout { justify-self: stretch; }
+    .deck { grid-template-columns: 1fr; }
+    .settings { grid-template-columns: 1fr; }
+    .group { border-left: 0; border-top: 1px solid var(--rule); }
+    .group:first-child { border-top: 0; }
+    .log { grid-template-columns: 1fr; gap: 10px; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 18px 14px 30px; }
+    .heading { font-size: 68px; }
+    .presets { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Rotor</h1>
+      <p>Yaesu G-450ADC at the remote station</p>
+    </div>
+    <div class="status">
+      <span class="chip" id="chip_link"><i></i>Connecting</span>
+      <span class="chip" id="chip_motion"><i></i><b>Idle</b></span>
+      <span class="chip" id="chip_cal"><i></i>Calibration</span>
+    </div>
+  </header>
+
+  <div class="notice" id="notice"><span id="notice_text"></span><button class="btn" id="notice_btn" hidden></button></div>
+
+  <section class="display" aria-label="Antenna heading">
+    <svg class="dial" id="dial" viewBox="-160 -160 320 320" tabindex="0" role="slider" aria-label="Click to turn the antenna" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+      <circle r="150" fill="#0b161d" stroke="#1d3340" stroke-width="2"/>
+      <path id="ovl_arc" fill="none" stroke="#24404f" stroke-width="10" stroke-linecap="butt"/>
+      <g id="ticks"></g>
+      <line id="stop_mark" x1="0" y1="-150" x2="0" y2="-126" stroke="#9a2f12" stroke-width="3"/>
+      <g id="tgt" opacity="0">
+        <line x1="0" y1="-20" x2="0" y2="-128" stroke="#cfe3ea" stroke-width="2" stroke-dasharray="4 5"/>
+        <circle cy="-128" r="5" fill="none" stroke="#cfe3ea" stroke-width="2"/>
+      </g>
+      <g id="needle">
+        <path d="M0,-132 L7,-18 L-7,-18 Z" fill="#f06a1d"/>
+        <path d="M0,40 L5,-18 L-5,-18 Z" fill="#4d6672"/>
+      </g>
+      <circle r="9" fill="#0f1c24" stroke="#f06a1d" stroke-width="3"/>
+    </svg>
+
+    <div class="readout">
+      <div class="heading" id="hdg" aria-live="polite">---<sup>&deg;</sup></div>
+      <div class="compass" id="compass">Waiting for the controller</div>
+      <div class="travel">
+        <div class="lbl"><span>CCW stop</span><span id="travel_txt">travel</span><span>CW stop</span></div>
+        <div class="bar"><div class="ovl" id="bar_ovl"></div><div class="tgt" id="bar_tgt" hidden></div><div class="pos" id="bar_pos"></div></div>
+      </div>
+      <div class="facts">
+        <div>Target<b id="f_tgt">none</b></div>
+        <div>Sensor<b id="f_adc">-</b></div>
+        <div>Controller<b id="f_msg">-</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="deck">
+    <div class="tool">
+      <h2>Turn</h2>
+      <p>Click the dial, pick a preset, or type a heading. Esc stops everything.</p>
+      <form class="row" id="go_form">
+        <input type="number" id="go_deg" min="0" max="359" step="1" inputmode="numeric" aria-label="Heading in degrees" placeholder="Heading">
+        <button class="btn primary" type="submit">Turn</button>
+        <button class="btn" type="button" id="save_preset" title="Save the typed heading as a preset">Save as preset</button>
+      </form>
+      <div class="presets" id="presets"></div>
+      <div class="jog">
+        <button class="btn" id="jog_ccw" title="Hold to run counter clockwise">Hold to run CCW</button>
+        <button class="btn" id="jog_cw" title="Hold to run clockwise">Hold to run CW</button>
+      </div>
+      <button class="stop" id="stop_btn">Stop</button>
+    </div>
+
+    <div class="tool">
+      <h2>Calibration</h2>
+      <p>Auto calibration sweeps the rotor stop to stop both ways and uses the motor's steady speed to straighten out the pot, then measures the coast each way. Takes about five minutes.</p>
+      <div class="row">
+        <button class="btn primary" id="cal_btn">Run auto calibration</button>
+        <button class="btn" id="cal_abort" hidden>Abort</button>
+      </div>
+      <ol class="steps" id="cal_steps"></ol>
+      <div class="row" style="margin-top:18px">
+        <label for="learn_deg" style="font-weight:500;font-size:14px">Antenna is really pointing at</label>
+        <input type="number" id="learn_deg" min="0" max="359" step="1" inputmode="numeric" style="width:84px">
+        <button class="btn" id="learn_btn">Learn</button>
+      </div>
+      <p class="hint">Do this with the rotor stopped at a few headings you know for sure. Your points always win over the sweep points near them, and survive a new auto calibration.</p>
+      <table>
+        <thead><tr><th>Sensor</th><th>Travel</th><th>Heading</th><th>From</th><th></th></tr></thead>
+        <tbody id="pts"></tbody>
+      </table>
+      <div class="row" style="margin-top:12px"><button class="btn danger" id="clear_pts">Clear all points</button></div>
+    </div>
+  </section>
+
+  <section class="settings" aria-label="Settings">
+    <div class="group">
+      <h2>Geometry</h2>
+      <p>How this rotor is mounted.</p>
+      <div class="ctl"><div class="row"><label for="s_range">Travel, stop to stop</label><span class="unit"><input type="number" id="s_range" data-key="RANGE" min="90" max="540">deg</span></div><p class="hint">450 for a G-450ADC, 360 for a G-450A.</p></div>
+      <div class="ctl"><div class="row"><label for="s_start">Heading at the CCW stop</label><span class="unit"><input type="number" id="s_start" data-key="START" min="0" max="359">deg</span></div><p class="hint">0 if full left points north, 180 for a south stop.</p></div>
+      <div class="ctl"><div class="row"><label for="s_margin">Soft limit inside each stop</label><span class="unit"><input type="number" id="s_margin" data-key="MARGIN" min="0" max="30">deg</span></div></div>
+      <div class="ctl"><div class="row"><label for="s_ovl">Overlap</label>
+        <select id="s_ovl" data-key="OVL"><option value="0">Take the shortest way</option><option value="1">Stay out of the overlap</option></select></div>
+        <p class="hint">The striped part of the dial can be reached two ways.</p></div>
+    </div>
+    <div class="group">
+      <h2>Motion</h2>
+      <p>How turns start and stop. Auto calibration sets the stop lead.</p>
+      <div class="ctl"><div class="row"><label for="s_leadcw">Stop early turning CW</label><span class="unit"><input type="number" id="s_leadcw" data-key="LEADCW" data-scale="10" min="-5" max="15" step="0.1">deg</span></div></div>
+      <div class="ctl"><div class="row"><label for="s_leadccw">Stop early turning CCW</label><span class="unit"><input type="number" id="s_leadccw" data-key="LEADCCW" data-scale="10" min="-5" max="15" step="0.1">deg</span></div><p class="hint">Covers the coast after the motor cuts out. Each direction is tuned on its own.</p></div>
+      <div class="ctl"><div class="row"><label for="s_tune">Self tune after each turn</label>
+        <select id="s_tune" data-key="TUNE"><option value="1">On</option><option value="0">Off</option></select></div>
+        <p class="hint">Checks where it really stopped and nudges the stop for that direction. <span id="last_err"></span></p></div>
+      <div class="ctl"><div class="row"><label for="s_db">Ignore turns smaller than</label><span class="unit"><input type="number" id="s_db" data-key="DB" data-scale="10" min="0" max="10" step="0.1">deg</span></div></div>
+      <div class="ctl"><div class="row"><label for="s_dirdly">Rest before reversing</label><span class="unit"><input type="number" id="s_dirdly" data-key="DIRDLY" min="200" max="10000" step="100">ms</span></div><p class="hint">Protects the motor and gears when changing direction.</p></div>
+      <div class="ctl"><div class="row"><label for="s_maxrun">Longest single run</label><span class="unit"><input type="number" id="s_maxrun" data-key="MAXRUN" min="10" max="600">s</span></div></div>
+    </div>
+    <div class="group">
+      <h2>Sensor and safety</h2>
+      <p>Auto calibration sets the motor offset too.</p>
+      <div class="ctl"><div class="row"><label for="s_runoff">Reading shift while running</label><span class="unit"><input type="number" id="s_runoff" data-key="RUNOFF" min="-50" max="50">counts</span></div><p class="hint">The pot reads high while the motor pulls current. This takes it back off.</p></div>
+      <div class="ctl"><div class="row"><label for="s_avg">Samples per reading</label><span class="unit"><input type="number" id="s_avg" data-key="AVG" min="1" max="64"></span></div><p class="hint">Highest and lowest get thrown out, the rest are averaged.</p></div>
+      <div class="ctl"><div class="row"><label for="s_filt">Rolling average</label><span class="unit"><input type="number" id="s_filt" data-key="FILT" min="1" max="32">readings</span></div><p class="hint">Each reading is 20 ms. More is steadier, fewer reacts faster.</p></div>
+      <div class="ctl"><div class="row"><label for="s_stall">Call it stalled after</label><span class="unit"><input type="number" id="s_stall" data-key="STALL" min="1000" max="20000" step="250">ms</span></div><p class="hint">No movement for this long stops the motor and lights the fault LED.</p></div>
+      <div class="ctl"><div class="row"><label>Factory defaults</label><button class="btn danger" id="defaults">Reset</button></div><p class="hint">Wipes settings and calibration points on the controller.</p></div>
+    </div>
+  </section>
+
+  <section class="log">
+    <div><h2>Activity</h2><p>Controller events, N1MM turns, and calibration steps.</p><p id="n1mm_last"></p></div>
+    <div class="lines" id="log"></div>
+  </section>
+
+  <footer>
+    <span>Made by <strong>VE7TXK</strong></span>
+    <span><a href="https://github.com/tristedw" target="_blank" rel="noopener">github.com/tristedw</a></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const NAMES = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  const CAL_STEPS = [
+    'Run to the CCW stop', 'Read the CCW stop', 'Sweep CW, timing the pot', 'Read the CW stop',
+    'Sweep CCW, timing the pot', 'Read the CCW stop again', 'Coast test, turning CW', 'Measure it',
+    'Coast test, turning CCW', 'Build the points and save'
+  ];
+  const BASE_PRESETS = [['N',0],['NE',45],['E',90],['SE',135],['S',180],['SW',225],['W',270],['NW',315]];
+
+  let st = null, cfg = null, online = false, prefs = { presets: [] };
+  let lastCalPh = 0, calDone = false;
+
+  // ------------------------------------------------------------ api
+  async function cmd(c) {
+    try {
+      const r = await fetch('/api/cmd?c=' + encodeURIComponent(c));
+      if (!r.ok) flash('The controller is offline, command not sent.');
+    } catch { flash('Lost the station server.'); }
+  }
+  function flash(t) {
+    $('notice_text').textContent = t;
+    $('notice').classList.add('show');
+    clearTimeout(flash.t);
+    flash.t = setTimeout(() => $('notice').classList.remove('show'), 5000);
+  }
+
+  // ------------------------------------------------------------ dial
+  function polar(deg, r) {
+    const a = (deg - 90) * Math.PI / 180;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  }
+  (function drawTicks() {
+    const g = $('ticks');
+    let s = '';
+    for (let d = 0; d < 360; d += 5) {
+      const big = d % 30 === 0, mid = d % 10 === 0;
+      const [x1, y1] = polar(d, 148), [x2, y2] = polar(d, big ? 134 : mid ? 139 : 143);
+      s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${big ? '#4d6672' : '#2a4554'}" stroke-width="${big ? 2 : 1}"/>`;
+    }
+    for (let d = 0; d < 360; d += 30) {
+      const card = d % 90 === 0;
+      const [x, y] = polar(d, card ? 112 : 116);
+      const label = card ? ['N','E','S','W'][d / 90] : d;
+      s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${card ? 17 : 11}" class="${card ? 'card' : ''}">${label}</text>`;
+    }
+    g.innerHTML = s;
+  })();
+
+  function arcPath(from, to, r) {
+    const [x1, y1] = polar(from, r), [x2, y2] = polar(to, r);
+    const large = ((to - from + 360) % 360) > 180 ? 1 : 0;
+    return `M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)}`;
+  }
+
+  function dialBearing(ev) {
+    const svg = $('dial');
+    const r = svg.getBoundingClientRect();
+    const x = ev.clientX - (r.left + r.width / 2), y = ev.clientY - (r.top + r.height / 2);
+    return (Math.round(Math.atan2(x, -y) * 180 / Math.PI) + 360) % 360;
+  }
+  $('dial').addEventListener('click', ev => {
+    const b = dialBearing(ev);
+    turnTo(b);
+  });
+  $('dial').addEventListener('keydown', ev => {
+    if (!st) return;
+    const step = ev.shiftKey ? 10 : 1;
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') { ev.preventDefault(); turnTo(Math.round(st.az + step)); }
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') { ev.preventDefault(); turnTo(Math.round(st.az - step)); }
+  });
+
+  function turnTo(deg) {
+    deg = ((Math.round(deg) % 360) + 360) % 360;
+    $('go_deg').value = deg;
+    cmd('M' + String(deg).padStart(3, '0'));
+  }
+
+  // ------------------------------------------------------------ controls
+  $('go_form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const v = parseInt($('go_deg').value, 10);
+    if (isNaN(v) || v < 0 || v > 359) { flash('Type a heading from 0 to 359.'); return; }
+    turnTo(v);
+  });
+  $('stop_btn').addEventListener('click', () => cmd('S'));
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cmd('S'); });
+
+  function holdButton(btn, c) {
+    let held = false;
+    const down = ev => { ev.preventDefault(); if (held) return; held = true; btn.classList.add('held'); cmd(c); };
+    const up = () => { if (!held) return; held = false; btn.classList.remove('held'); cmd('S'); };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('keydown', ev => { if (ev.key === ' ' || ev.key === 'Enter') down(ev); });
+    btn.addEventListener('keyup', ev => { if (ev.key === ' ' || ev.key === 'Enter') up(); });
+  }
+  holdButton($('jog_ccw'), 'L');
+  holdButton($('jog_cw'), 'R');
+
+  // presets: the eight compass points plus your own, saved on the station
+  function renderPresets() {
+    const box = $('presets');
+    box.innerHTML = '';
+    const add = (label, deg, user) => {
+      const b = document.createElement('button');
+      b.className = 'btn' + (user ? ' user' : '');
+      b.innerHTML = `<span></span><small>${deg}&deg;</small>`;
+      b.firstChild.textContent = label;
+      b.title = user ? 'Right click to remove' : `Turn to ${deg}`;
+      b.addEventListener('click', () => turnTo(deg));
+      if (user) b.addEventListener('contextmenu', ev => {
+        ev.preventDefault();
+        prefs.presets = prefs.presets.filter(p => !(p.name === label && p.deg === deg));
+        savePrefs(); renderPresets();
+      });
+      box.appendChild(b);
+    };
+    BASE_PRESETS.forEach(([n, d]) => add(n, d, false));
+    (prefs.presets || []).forEach(p => add(p.name, p.deg, true));
+  }
+  async function loadPrefs() {
+    try { prefs = await (await fetch('/api/prefs')).json(); } catch { }
+    if (!Array.isArray(prefs.presets)) prefs.presets = [];
+    renderPresets();
+  }
+  async function savePrefs() {
+    try { await fetch('/api/prefs', { method: 'POST', body: JSON.stringify(prefs) }); } catch { }
+  }
+  $('save_preset').addEventListener('click', () => {
+    const v = parseInt($('go_deg').value, 10);
+    if (isNaN(v) || v < 0 || v > 359) { flash('Type a heading first, then save it.'); return; }
+    const name = (prompt('Name for this preset, like EU or JA:', '') || '').trim().slice(0, 8);
+    if (!name) return;
+    prefs.presets.push({ name, deg: v });
+    savePrefs(); renderPresets();
+  });
+
+  // calibration
+  $('cal_btn').addEventListener('click', () => {
+    if (!confirm('The rotor will run to both stops and back. Make sure nothing is in the way. Start?')) return;
+    calDone = false;
+    cmd('CAL');
+  });
+  $('cal_abort').addEventListener('click', () => cmd('S'));
+  $('learn_btn').addEventListener('click', () => {
+    const v = parseInt($('learn_deg').value, 10);
+    if (isNaN(v) || v < 0 || v > 359) { flash('Type the real heading, 0 to 359.'); return; }
+    if (st && st.st !== 'idle') { flash('Stop the rotor first, then learn the heading.'); return; }
+    cmd('H' + String(v).padStart(3, '0'));
+    $('learn_deg').value = '';
+  });
+  $('clear_pts').addEventListener('click', () => {
+    if (confirm('Clear every calibration point? The heading will be wrong until you calibrate again.')) cmd('PC');
+  });
+  $('defaults').addEventListener('click', () => {
+    if (confirm('Reset all controller settings and calibration to factory defaults?')) cmd('DEF');
+  });
+
+  // settings: send on change, controller echoes the new values back
+  document.querySelectorAll('[data-key]').forEach(el => {
+    el.addEventListener('change', () => {
+      const scale = parseFloat(el.dataset.scale || '1');
+      let v = Math.round(parseFloat(el.value) * scale);
+      if (isNaN(v)) return;
+      cmd(`X ${el.dataset.key} ${v}`);
+      el.dataset.dirty = '';
+      const tag = el.closest('.ctl')?.querySelector('label');
+      if (tag) {
+        let s = tag.querySelector('.saved');
+        if (!s) { s = document.createElement('span'); s.className = 'saved'; s.textContent = 'Saved'; tag.appendChild(s); }
+        s.classList.add('show');
+        setTimeout(() => s.classList.remove('show'), 1600);
+      }
+    });
+    el.addEventListener('input', () => { el.dataset.dirty = '1'; });
+  });
+
+  // ------------------------------------------------------------ render
+  function headingOf(raw) { return cfg ? (((cfg.start + raw) % 360) + 360) % 360 : raw; }
+
+  function renderCfg() {
+    if (!cfg) return;
+    const map = { s_range: cfg.range, s_start: cfg.start, s_margin: cfg.margin, s_ovl: cfg.ovl,
+      s_leadcw: cfg.leadcw, s_leadccw: cfg.leadccw, s_tune: cfg.tune, s_db: cfg.db, s_dirdly: cfg.dirdly,
+      s_maxrun: cfg.maxrun, s_runoff: cfg.runoff, s_avg: cfg.avg, s_filt: cfg.filt, s_stall: cfg.stall };
+    for (const [id, v] of Object.entries(map)) {
+      const el = $(id);
+      if (document.activeElement !== el && !el.dataset.dirty) el.value = v;
+    }
+    // overlap band and stop marker on the dial
+    const extra = cfg.range - 360;
+    if (extra > 0) {
+      $('ovl_arc').setAttribute('d', arcPath(cfg.start, cfg.start + extra, 150));
+      $('ovl_arc').style.display = '';
+    } else $('ovl_arc').style.display = 'none';
+    $('stop_mark').setAttribute('transform', `rotate(${cfg.start})`);
+    $('bar_ovl').style.width = extra > 0 ? (extra / cfg.range * 100) + '%' : '0';
+
+    const tb = $('pts');
+    if (!cfg.pts.length) {
+      tb.innerHTML = '<tr><td colspan="5" class="empty">No points yet. Run auto calibration first.</td></tr>';
+    } else {
+      tb.innerHTML = '';
+      cfg.pts.forEach(([adc, raw, user], i) => {
+        const tr = document.createElement('tr');
+        const end = raw === 0 ? ' (CCW stop)' : raw === cfg.range ? ' (CW stop)' : '';
+        tr.innerHTML = `<td>${adc}</td><td>${raw}&deg;${end}</td><td>${Math.round(headingOf(raw))}&deg;</td><td>${user ? 'You' : 'Sweep'}</td><td><button aria-label="Delete point">Delete</button></td>`;
+        tr.querySelector('button').addEventListener('click', () => cmd('PD' + i));
+        tb.appendChild(tr);
+      });
+    }
+  }
+
+  function renderCalSteps() {
+    const ph = st ? st.ph : 0;
+    const running = st && st.mode === 3;
+    if (lastCalPh && !ph && st && /cal done/.test(st.msg)) calDone = true;
+    lastCalPh = ph;
+    $('cal_btn').hidden = running;
+    $('cal_abort').hidden = !running;
+    const box = $('cal_steps');
+    if (!running && !calDone) { box.innerHTML = ''; return; }
+    box.innerHTML = CAL_STEPS.map((t, i) => {
+      const n = i + 1;
+      const cls = calDone || n < ph ? 'done' : n === ph ? 'now' : '';
+      return `<li class="${cls}"><i>${cls === 'done' ? '&#10003;' : n}</i>${t}</li>`;
+    }).join('');
+  }
+
+  function setChip(id, cls, html) {
+    const c = $(id);
+    c.className = 'chip ' + cls;
+    c.innerHTML = '<i></i>' + html;
+  }
+
+  function render() {
+    setChip('chip_link', online ? 'ok' : 'warn', online ? 'Controller online' : 'Controller offline');
+    if (!st) { renderCalSteps(); return; }
+
+    const az = st.az;
+    const running = st.st === 'cw' || st.st === 'ccw';
+    $('hdg').innerHTML = String(Math.round(az) % 360).padStart(3, '0') + '<sup>&deg;</sup>';
+    $('dial').setAttribute('aria-valuenow', Math.round(az) % 360);
+    $('needle').setAttribute('transform', `rotate(${az})`);
+    const name = NAMES[Math.round(az / 22.5) % 16];
+    $('compass').innerHTML = running
+      ? `<span class="moving">Turning ${st.st === 'cw' ? 'clockwise' : 'counter clockwise'}</span>`
+      : `Pointing <b>${name}</b>`;
+
+    if (cfg) {
+      const pct = Math.max(0, Math.min(100, st.raw / cfg.range * 100));
+      $('bar_pos').style.left = pct + '%';
+      $('travel_txt').textContent = `${Math.round(st.raw)} of ${cfg.range} deg travel`;
+      if (st.tgt >= 0) {
+        $('bar_tgt').hidden = false;
+        $('bar_tgt').style.left = (st.tgt / cfg.range * 100) + '%';
+        $('tgt').setAttribute('opacity', '1');
+        $('tgt').setAttribute('transform', `rotate(${headingOf(st.tgt)})`);
+        $('f_tgt').textContent = Math.round(headingOf(st.tgt)) + '°';
+      } else {
+        $('bar_tgt').hidden = true;
+        $('tgt').setAttribute('opacity', '0');
+        $('f_tgt').textContent = 'none';
+      }
+    }
+    $('f_adc').textContent = st.adc.toFixed(1);
+    $('last_err').textContent = st.err ? `Last stop was ${Math.abs(st.err).toFixed(1)} deg ${st.err > 0 ? 'clockwise' : 'counter clockwise'} of target.` : '';
+    $('f_msg').textContent = st.msg || '-';
+
+    const motion = st.st === 'wait' ? ['run', 'Waiting to reverse'] : running ? ['run', st.st === 'cw' ? 'Turning CW' : 'Turning CCW'] : ['ok', 'Stopped'];
+    if (st.fault) motion.splice(0, 2, 'warn', 'Fault: ' + st.msg);
+    setChip('chip_motion', motion[0], `<b>${motion[1]}</b>`);
+    setChip('chip_cal', st.cal ? 'ok' : 'warn', st.mode === 3 ? 'Calibrating' : st.cal ? 'Calibrated' : 'Not calibrated');
+
+    if (st.fault) {
+      $('notice_text').textContent = `The controller stopped the motor: ${st.msg}. Send any turn to clear it.`;
+      $('notice').classList.add('show');
+    }
+    renderCalSteps();
+  }
+
+  function renderLog(lines, n1mm) {
+    const box = $('log');
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 20;
+    box.innerHTML = lines.length
+      ? lines.map(l => `<div><span>${l.t}</span>${l.m.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</div>`).join('')
+      : '<div><span></span>Nothing yet.</div>';
+    if (atBottom) box.scrollTop = box.scrollHeight;
+    $('n1mm_last').textContent = n1mm ? 'Last from N1MM: ' + n1mm : 'Nothing from N1MM yet.';
+  }
+
+  let lastLog = '';
+  async function poll() {
+    try {
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      const d = await r.json();
+      online = d.online;
+      st = d.s;
+      if (d.c) { const changed = JSON.stringify(d.c) !== JSON.stringify(cfg); cfg = d.c; if (changed) renderCfg(); }
+      const key = JSON.stringify(d.log) + d.n1mm;
+      if (key !== lastLog) { lastLog = key; renderLog(d.log, d.n1mm); }
+    } catch {
+      online = false;
+    }
+    render();
+    setTimeout(poll, 250);
+  }
+
+  loadPrefs();
+  poll();
+})();
+</script>
+</body>
+</html>
