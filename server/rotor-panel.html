@@ -35,7 +35,7 @@
   }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 40px; }
 
-  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
   h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin: 0; line-height: 1.2; }
   header p { margin: 2px 0 0; color: var(--soft); font-size: 14px; }
   .status { display: flex; gap: 6px 24px; flex-wrap: wrap; font-size: 14px; color: var(--soft); }
@@ -46,6 +46,24 @@
 
   .notice { display: none; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: #fbeee3; border: 1px solid #e2b58f; color: #6b3208; border-radius: var(--radius-s); padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }
   .notice.show { display: flex; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 22px; }
+  .tabs button { font: 500 15px "Poppins", sans-serif; color: var(--soft); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 8px 14px 10px; cursor: pointer; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--signal); }
+  .turnbar { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: start; }
+  .turnbar .presets { grid-template-columns: repeat(8, 1fr); }
+  .turnbar .side { padding-top: 30px; }
+  .turnbar .side .jog { margin-top: 0; }
+  .turnbar .side .hint { text-align: center; }
+  .linkbtn { font: inherit; color: var(--glass-ink); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .mapside .station { color: var(--glass-dim); }
+  .mapside .station b { color: var(--glass-ink); font-weight: 500; }
+  .here { font-size: 14px; padding: 10px 12px; background: #fff; border: 1px solid var(--hair); border-radius: var(--radius-s); margin-bottom: 14px; line-height: 1.5; }
+  .here b { font-weight: 500; }
+  .here .warn { color: var(--warn); }
+  .grow { flex: 1; min-width: 200px; }
+  .pane[hidden] { display: none; }
 
   /* the glass: dial on the left, readout on the right */
   .display { background: var(--glass); color: var(--glass-ink); border-radius: var(--radius-l); padding: 24px; display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 28px; align-items: center; }
@@ -170,6 +188,9 @@
     .display { grid-template-columns: 1fr; justify-items: center; }
     .readout { justify-self: stretch; }
     .deck { grid-template-columns: 1fr; }
+    .turnbar { grid-template-columns: 1fr; }
+    .turnbar .presets { grid-template-columns: repeat(4, 1fr); }
+    .turnbar .side { padding-top: 0; }
     .settings { grid-template-columns: 1fr; }
     .group { border-left: 0; border-top: 1px solid var(--rule); }
     .group:first-child { border-top: 0; }
@@ -199,6 +220,12 @@
 
   <div class="notice" id="notice"><span id="notice_text"></span><button class="btn" id="notice_btn" hidden></button></div>
 
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" type="button" data-tab="control" aria-selected="true" aria-controls="pane_control">Control</button>
+    <button role="tab" type="button" data-tab="settings" aria-selected="false" aria-controls="pane_settings">Settings</button>
+  </nav>
+
+  <div class="pane" id="pane_control" role="tabpanel">
   <section class="display" aria-label="Antenna heading">
     <svg class="dial" id="dial" viewBox="-160 -160 320 320" tabindex="0" role="slider" aria-label="Click to turn the antenna" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
       <circle r="150" fill="#0b161d" stroke="#1d3340" stroke-width="2"/>
@@ -231,42 +258,23 @@
     </div>
   </section>
 
-  <section class="deck">
-    <div class="tool">
+  <section class="tool turnbar" aria-label="Turn">
+    <div>
       <h2>Turn</h2>
-      <p>Click the dial or a preset, or type a heading. Esc stops it.</p>
       <form class="row" id="go_form">
         <input type="number" id="go_deg" min="0" max="359" step="1" inputmode="numeric" aria-label="Heading in degrees" placeholder="Heading">
         <button class="btn primary" type="submit">Turn</button>
         <button class="btn" type="button" id="save_preset" title="Save the typed heading as a preset">Save as preset</button>
       </form>
       <div class="presets" id="presets"></div>
+    </div>
+    <div class="side">
       <div class="jog">
-        <button class="btn" id="jog_ccw" title="Hold to run counter clockwise">Hold to run CCW</button>
-        <button class="btn" id="jog_cw" title="Hold to run clockwise">Hold to run CW</button>
+        <button class="btn" id="jog_ccw" title="Hold to run counter clockwise">Hold CCW</button>
+        <button class="btn" id="jog_cw" title="Hold to run clockwise">Hold CW</button>
       </div>
       <button class="stop" id="stop_btn">Stop</button>
-    </div>
-
-    <div class="tool">
-      <h2>Calibration</h2>
-      <p>Runs stop to stop both ways and times the sweep to straighten out the pot, then measures the coast. About five minutes.</p>
-      <div class="row">
-        <button class="btn primary" id="cal_btn">Run auto calibration</button>
-        <button class="btn" id="cal_abort" hidden>Abort</button>
-      </div>
-      <ol class="steps" id="cal_steps"></ol>
-      <div class="row" style="margin-top:18px">
-        <label for="learn_deg" style="font-weight:500;font-size:14px">Antenna is really pointing at</label>
-        <input type="number" id="learn_deg" min="0" max="359" step="1" inputmode="numeric" style="width:84px">
-        <button class="btn" id="learn_btn">Learn</button>
-      </div>
-      <p class="hint">Stopped, at headings you know for sure. Your points beat the sweep and survive a recalibration.</p>
-      <table>
-        <thead><tr><th>Sensor</th><th>Travel</th><th>Heading</th><th>From</th><th></th></tr></thead>
-        <tbody id="pts"></tbody>
-      </table>
-      <div class="row" style="margin-top:12px"><button class="btn danger" id="clear_pts">Clear all points</button></div>
+      <p class="hint">Esc stops it from anywhere on the page.</p>
     </div>
   </section>
 
@@ -309,6 +317,7 @@
     <div class="mapside">
       <h2>Map</h2>
       <p>Click to turn there, shift click for the long path. Scroll zooms, drag moves.</p>
+      <p class="station">From <b id="m_station">the station</b>. <button type="button" class="linkbtn" id="m_change">Change</button></p>
 
       <div class="mblock" aria-live="polite">
         <div class="k">Cursor</div>
@@ -319,7 +328,7 @@
       <div class="mblock">
         <div class="k">Pin</div>
         <div class="big" id="m_pb">none</div>
-        <div class="sub" id="m_ps">Click the map or type a grid square</div>
+        <div class="sub" id="m_ps">Click the map or type a call, grid or place</div>
         <div class="row" style="margin-top:10px">
           <button class="gbtn" id="m_short" disabled>Turn short path</button>
           <button class="gbtn" id="m_long" disabled>Turn long path</button>
@@ -328,26 +337,60 @@
 
       <form class="mblock" id="m_gridform">
         <div class="row">
-          <label for="m_grid">Point at grid</label>
-          <input id="m_grid" type="text" maxlength="8" placeholder="JO62" autocomplete="off" spellcheck="false">
+          <label for="m_grid">Point at</label>
+          <input id="m_grid" type="text" maxlength="80" placeholder="Call, grid or place" autocomplete="off" spellcheck="false">
           <button class="gbtn hot" type="submit">Turn</button>
         </div>
+        <div class="sub" id="m_lookmsg" aria-live="polite"></div>
       </form>
 
-      <form class="mblock" id="m_qthform">
-        <div class="row">
-          <label for="m_qth">Station grid</label>
-          <input id="m_qth" type="text" maxlength="8" autocomplete="off" spellcheck="false">
-          <button class="gbtn" type="submit">Save</button>
-        </div>
-        <div class="row">
-          <label for="m_bw">Beam width</label>
-          <span class="unit" style="color:var(--glass-dim)"><input id="m_bw" type="number" min="5" max="180" step="5" style="width:76px">deg</span>
-        </div>
-        <div class="sub" id="m_qthinfo"></div>
-      </form>
     </div>
   </section>
+  </div>
+
+  <div class="pane" id="pane_settings" role="tabpanel" hidden>
+    <section class="deck">
+    <div class="tool" id="station">
+      <h2>Station location</h2>
+      <p>The map is centred here and every bearing is worked out from it.</p>
+      <div class="here" id="m_qthinfo"></div>
+      <form class="row" id="st_addr_form">
+        <input type="text" id="st_addr" placeholder="Address, town or landmark" autocomplete="off" aria-label="Station address" class="grow">
+        <button class="btn primary" type="submit">Find</button>
+      </form>
+      <div class="row">
+        <button class="btn" type="button" id="st_auto">Use this computer's location</button>
+      </div>
+      <form class="row" id="m_qthform">
+        <label for="m_qth">Or a grid square</label>
+        <input id="m_qth" type="text" maxlength="8" autocomplete="off" spellcheck="false" style="width:110px">
+        <button class="btn" type="submit">Save</button>
+      </form>
+      <p class="hint" id="st_msg" aria-live="polite"></p>
+      <div class="ctl" style="margin-top:6px"><div class="row"><label for="m_bw">Beam width on the map</label><span class="unit"><input id="m_bw" type="number" min="5" max="180" step="5">deg</span></div><p class="hint">Roughly the half power width of the antenna.</p></div>
+    </div>
+
+    <div class="tool">
+      <h2>Calibration</h2>
+      <p>Runs stop to stop both ways and times the sweep to straighten out the pot, then measures the coast. About five minutes.</p>
+      <div class="row">
+        <button class="btn primary" id="cal_btn">Run auto calibration</button>
+        <button class="btn" id="cal_abort" hidden>Abort</button>
+      </div>
+      <ol class="steps" id="cal_steps"></ol>
+      <div class="row" style="margin-top:18px">
+        <label for="learn_deg" style="font-weight:500;font-size:14px">Antenna is really pointing at</label>
+        <input type="number" id="learn_deg" min="0" max="359" step="1" inputmode="numeric" style="width:84px">
+        <button class="btn" id="learn_btn">Learn</button>
+      </div>
+      <p class="hint">Stopped, at headings you know for sure. Your points beat the sweep and survive a recalibration.</p>
+      <table>
+        <thead><tr><th>Sensor</th><th>Travel</th><th>Heading</th><th>From</th><th></th></tr></thead>
+        <tbody id="pts"></tbody>
+      </table>
+      <div class="row" style="margin-top:12px"><button class="btn danger" id="clear_pts">Clear all points</button></div>
+    </div>
+    </section>
 
   <section class="settings" aria-label="Settings">
     <div class="group">
@@ -384,6 +427,7 @@
     <div><h2>Activity</h2><p>Controller events, N1MM turns, and calibration steps.</p><p id="n1mm_last"></p></div>
     <div class="lines" id="log"></div>
   </section>
+  </div>
 
   <footer>
     <span>Made by <strong>VE7TXK</strong></span>
@@ -745,6 +789,7 @@
   }
   const km = d => Math.round(d).toLocaleString('en-CA') + ' km';
   const d3pad = b => String(Math.round(b) % 360).padStart(3, '0');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(2)}${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}${lon >= 0 ? 'E' : 'W'}`;
 
   // static parts: distance rings, spokes and the bearing scale round the rim
@@ -801,7 +846,7 @@
     if (!p) { $('m_pb').textContent = 'none'; $('m_ps').textContent = 'Click the map or type a grid square'; return; }
     const b = bearingTo(p.lat, p.lon), d = distTo(p.lat, p.lon);
     $('m_pb').innerHTML = `${d3pad(b)}&deg;<small>long path ${d3pad(b + 180)}&deg;</small>`;
-    $('m_ps').innerHTML = `<b>${p.grid}</b>, ${km(d)}, ${fmtLL(p.lat, p.lon)}`;
+    $('m_ps').innerHTML = `<b>${esc(p.label || p.grid)}</b>${p.label ? ' ' + p.grid : ''}, ${km(d)}, ${fmtLL(p.lat, p.lon)}`;
     if (!on) return;
     const xy = map.proj([p.lon, p.lat]);
     if (!xy) return;
@@ -810,8 +855,8 @@
     Object.entries({ x1: 0, y1: 0, x2: xy[0], y2: xy[1] }).forEach(([k, v]) => $('m_pinline').setAttribute(k, v));
     Object.entries({ x1: 0, y1: 0, x2: lx, y2: ly }).forEach(([k, v]) => $('m_pinlong').setAttribute(k, v));
   }
-  function setPin(lat, lon, grid) {
-    map.pin = { lat, lon, grid: grid || llToGrid(lat, lon) };
+  function setPin(lat, lon, grid, label) {
+    map.pin = { lat, lon, grid: grid || llToGrid(lat, lon), label };
     drawPin();
   }
 
@@ -825,11 +870,7 @@
     $('m_borders').setAttribute('d', map.borders ? map.path(map.borders) || '' : '');
     drawNight();
     drawPin();
-    $('m_qth').value = q.grid;
-    $('m_bw').value = beamWidth();
-    $('m_qthinfo').innerHTML = prefs.qth
-      ? `${fmtLL(q.lat, q.lon)}. The map is centred here.`
-      : `<span class="warn">Using Kelowna until you save the station's grid.</span>`;
+    renderQth();
   }
 
   function pointToLL(ev) {
@@ -868,6 +909,7 @@
       const p = pointToLL(ev);
       if (!p) return;
       setPin(p.lat, p.lon);
+      $('m_lookmsg').textContent = '';
       const b = bearingTo(p.lat, p.lon);
       turnTo(ev.shiftKey ? b + 180 : b);
     });
@@ -876,21 +918,227 @@
 
   $('m_short').addEventListener('click', () => { if (map.pin) turnTo(bearingTo(map.pin.lat, map.pin.lon)); });
   $('m_long').addEventListener('click', () => { if (map.pin) turnTo(bearingTo(map.pin.lat, map.pin.lon) + 180); });
-  $('m_gridform').addEventListener('submit', ev => {
+  // callsign lookup. US calls go to callook.info for the licence address grid,
+  // Canada uses the province from the call area, everything else uses AD1C's
+  // cty.dat prefixes (tools/make-cty.py builds cty.json from it)
+  const CTY_URL = 'https://raw.githubusercontent.com/tristedw/rotor-controller/main/server/cty.json';
+  const US_ENTITIES = ['United States', 'Alaska', 'Hawaii', 'Puerto Rico', 'US Virgin Islands', 'Guam', 'American Samoa', 'Mariana Islands'];
+  const US_AREAS = { 1: ['New England', 42.5, -71.8], 2: ['New York and New Jersey', 41.5, -74.5], 3: ['Pennsylvania, Maryland and Delaware', 40.2, -77.0],
+    4: ['the Southeast', 33.5, -83.0], 5: ['the South Central states', 32.5, -96.0], 6: ['California', 36.0, -119.5], 7: ['the Northwest', 43.0, -115.0],
+    8: ['Michigan, Ohio and West Virginia', 40.5, -83.0], 9: ['Illinois, Indiana and Wisconsin', 41.8, -88.0], 0: ['the Central states', 41.0, -97.0] };
+  const CA_AREAS = { 1: ['Nova Scotia', 45.0, -63.0], 2: ['Quebec', 46.8, -72.0], 3: ['Ontario', 44.0, -79.5], 4: ['Manitoba', 50.0, -97.5],
+    5: ['Saskatchewan', 51.5, -106.0], 6: ['Alberta', 52.5, -114.0], 7: ['British Columbia', 49.8, -121.5], 8: ['the Northwest Territories', 62.5, -114.4],
+    9: ['New Brunswick', 46.5, -66.2] };
+  const CA_PREFIX = { VO1: ['Newfoundland', 48.5, -56.0], VO2: ['Labrador', 53.5, -61.0], VY0: ['Nunavut', 63.7, -68.5],
+    VY1: ['Yukon', 61.0, -135.5], VY2: ['Prince Edward Island', 46.3, -63.2] };
+  let cty = null;
+
+  async function loadCty() {
+    if (cty) return cty;
+    const r = await fetch(CTY_URL);
+    if (!r.ok) throw new Error('cty ' + r.status);
+    return (cty = await r.json());
+  }
+
+  // which part of the call says where it is: W1/VE7TXK and VE7TXK/W1 are in
+  // W1, K1ABC/4 is in 4 land, /P /M /QRP don't change anything
+  function parseCall(raw) {
+    const parts = raw.toUpperCase().replace(/\s+/g, '').split('/').filter(Boolean);
+    if (!parts.length) return null;
+    if (parts.some(p => p === 'MM' || p === 'AM')) return { call: parts.join('/'), sea: true };
+    const keep = parts.filter(p => !/^(P|M|QRP|A|R|LH|B)$/.test(p));
+    if (!keep.length) return null;
+    const base = keep.reduce((a, b) => (b.length > a.length ? b : a));
+    let at = base;
+    for (const p of keep) {
+      if (p === base) continue;
+      at = /^\d$/.test(p) ? base.replace(/\d/, p) : p;
+    }
+    return { call: parts.join('/'), base, at };
+  }
+
+  function ctyFind(d, full, at) {
+    const hit = v => {
+      const e = d.e[Array.isArray(v) ? v[0] : v];
+      return Array.isArray(v) ? { name: e[0], lat: v[1], lon: v[2] } : { name: e[0], lat: e[1], lon: e[2] };
+    };
+    if (d.x[full] !== undefined) return Object.assign(hit(d.x[full]), { exact: true });
+    for (let i = at.length; i > 0; i--) {
+      const v = d.p[at.slice(0, i)];
+      if (v !== undefined) return hit(v);
+    }
+    return null;
+  }
+
+  async function callook(call) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 5000);
+    try {
+      const j = await (await fetch(`https://callook.info/${encodeURIComponent(call)}/json`, { signal: ac.signal })).json();
+      if (j.status !== 'VALID' || !j.location) return null;
+      const lat = parseFloat(j.location.latitude), lon = parseFloat(j.location.longitude);
+      return isFinite(lat) && isFinite(lon) ? { lat, lon, grid: j.location.gridsquare } : null;
+    } catch { return null; } finally { clearTimeout(t); }
+  }
+
+  async function lookupCall(raw) {
+    const c = parseCall(raw);
+    if (!c) return { err: 'Type a callsign like JA1ABC or a grid like JO62.' };
+    if (c.sea) return { err: `${c.call} is maritime or aeronautical mobile, so it has no fixed spot.` };
+    let d;
+    try { d = await loadCty(); } catch { return { err: 'The prefix list did not load. The station PC needs internet for callsigns.' }; }
+    const ent = ctyFind(d, c.call, c.at);
+    if (!ent) return { err: `No country matches ${c.call}.` };
+    if (ent.exact) return { call: c.call, lat: ent.lat, lon: ent.lon, src: `${ent.name}, listed in cty.dat` };
+    const digit = (c.at.match(/\d/) || [])[0];
+    if (US_ENTITIES.includes(ent.name)) {
+      if (c.at === c.base) {
+        const f = await callook(c.base);
+        if (f) return { call: c.call, lat: f.lat, lon: f.lon, grid: f.grid, src: 'grid of the licence address, from callook.info' };
+      }
+      const a = ent.name === 'United States' && US_AREAS[digit];
+      if (a) return { call: c.call, lat: a[1], lon: a[2], src: `middle of ${a[0]}, from the call area` };
+    }
+    if (ent.name === 'Canada') {
+      const a = CA_PREFIX[c.at.slice(0, 3)] || CA_AREAS[digit];
+      if (a) return { call: c.call, lat: a[1], lon: a[2], src: `middle of ${a[0]}, from the prefix` };
+    }
+    return { call: c.call, lat: ent.lat, lon: ent.lon, src: `middle of ${ent.name}, from the prefix` };
+  }
+
+  $('m_gridform').addEventListener('submit', async ev => {
     ev.preventDefault();
-    const g = $('m_grid').value.trim(), ll = gridToLL(g);
-    if (!ll) { flash('Type a grid square like JO62 or JO62qm.'); return; }
-    setPin(ll.lat, ll.lon, g.slice(0, 2).toUpperCase() + g.slice(2, 4) + g.slice(4, 6).toLowerCase() + g.slice(6));
-    turnTo(bearingTo(ll.lat, ll.lon));
+    const v = $('m_grid').value.trim(), msg = $('m_lookmsg');
+    if (!v) return;
+    const ll = gridToLL(v);
+    if (ll) {
+      setPin(ll.lat, ll.lon, fmtGrid(v));
+      msg.textContent = '';
+      turnTo(bearingTo(ll.lat, ll.lon));
+      return;
+    }
+    const isCall = /^[A-Z0-9/]{3,16}$/i.test(v) && /\d/.test(v) && /[A-Z]/i.test(v);
+    if (!isCall) {
+      msg.textContent = `Searching for ${v}`;
+      let r = null;
+      try { r = await geocode(v); } catch { }
+      if (!r) { msg.textContent = `Nothing found for ${v}.`; return; }
+      setPin(r.lat, r.lon, null, r.name);
+      msg.textContent = `Turning to ${r.name}.`;
+      turnTo(bearingTo(r.lat, r.lon));
+      return;
+    }
+    msg.textContent = `Looking up ${v.toUpperCase()}`;
+    const r = await lookupCall(v);
+    if (r.err) { msg.textContent = r.err; return; }
+    setPin(r.lat, r.lon, r.grid || llToGrid(r.lat, r.lon), r.call);
+    msg.textContent = `Turning to ${r.call}, ${r.src}.`;
+    turnTo(bearingTo(r.lat, r.lon));
   });
+  // ---------------------------------------------------------------- station location
+  // address search and place names come from OpenStreetMap's Nominatim, the
+  // rough fallback from ipapi.co
+  const shortPlace = n => n.split(',').map(x => x.trim()).filter(x => x && !/^\d/.test(x)).slice(0, 3).join(', ');
+  const fmtGrid = g => g.slice(0, 2).toUpperCase() + g.slice(2, 4) + g.slice(4, 6).toLowerCase() + g.slice(6);
+
+  function renderQth() {
+    const q = qth(), set = !!prefs.qth;
+    const where = q.name ? `${q.name} (${q.grid})` : q.grid;
+    $('m_qth').value = q.grid;
+    $('m_bw').value = beamWidth();
+    $('m_station').textContent = set ? where : 'Kelowna, not set yet';
+    $('m_qthinfo').innerHTML = set
+      ? `<b>${esc(where)}</b><br>${fmtLL(q.lat, q.lon)}${q.how ? ', ' + esc(q.how) : ''}`
+      : '<span class="warn">Not set yet. The map uses Kelowna until you set it.</span>';
+  }
+
+  function setQth(lat, lon, name, how, grid) {
+    prefs.qth = { grid: grid || llToGrid(lat, lon), lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5) };
+    if (name) prefs.qth.name = name;
+    if (how) prefs.qth.how = how;
+    savePrefs();
+    renderQth();
+    if (map.ready) buildMap();
+  }
+
+  async function geocode(q) {
+    const j = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'en' } })).json();
+    return j.length ? { lat: +j[0].lat, lon: +j[0].lon, name: shortPlace(j[0].display_name) } : null;
+  }
+  async function placeName(lat, lon) {
+    try {
+      const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${lat}&lon=${lon}`, { headers: { 'Accept-Language': 'en' } })).json();
+      return j && j.display_name ? shortPlace(j.display_name) : '';
+    } catch { return ''; }
+  }
+  async function ipLocate() {
+    const j = await (await fetch('https://ipapi.co/json/')).json();
+    if (!isFinite(j.latitude) || !isFinite(j.longitude)) throw new Error('no fix');
+    return { lat: j.latitude, lon: j.longitude, name: [j.city, j.region].filter(Boolean).join(', ') };
+  }
+
+  $('st_addr_form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const q = $('st_addr').value.trim(), msg = $('st_msg');
+    if (!q) return;
+    msg.textContent = 'Searching';
+    try {
+      const r = await geocode(q);
+      if (!r) { msg.textContent = `Nothing found for "${q}". Try adding the town or province.`; return; }
+      setQth(r.lat, r.lon, r.name, 'from the address');
+      $('st_addr').value = '';
+      msg.textContent = 'Saved. Check the map is centred where you expect.';
+    } catch { msg.textContent = 'The address search did not answer. Check the internet connection.'; }
+  });
+
+  $('st_auto').addEventListener('click', async () => {
+    const msg = $('st_msg');
+    msg.textContent = 'Asking Windows where this computer is';
+    const pos = await new Promise(ok => {
+      if (!navigator.geolocation) return ok(null);
+      navigator.geolocation.getCurrentPosition(ok, () => ok(null), { timeout: 10000, maximumAge: 600000 });
+    });
+    if (pos) {
+      const { latitude: lat, longitude: lon, accuracy: acc } = pos.coords;
+      const near = acc < 1000 ? `${Math.round(acc)} m` : `${Math.round(acc / 1000)} km`;
+      setQth(lat, lon, await placeName(lat, lon), `from Windows location, good to about ${near}`);
+      msg.textContent = 'Saved.';
+      return;
+    }
+    try {
+      const r = await ipLocate();
+      setQth(r.lat, r.lon, r.name, 'rough guess from the internet connection');
+      msg.textContent = 'Windows location is off, so this is a rough guess from the internet connection. Type the address for a proper fix.';
+    } catch { msg.textContent = 'Could not work out where this computer is. Type the address instead.'; }
+  });
+
   $('m_qthform').addEventListener('submit', ev => {
     ev.preventDefault();
     const g = $('m_qth').value.trim(), ll = gridToLL(g);
-    if (!ll || g.length < 4) { flash('Type the station grid, at least 4 characters like DN09.'); return; }
-    prefs.qth = { grid: g.slice(0, 2).toUpperCase() + g.slice(2, 4) + g.slice(4, 6).toLowerCase() + g.slice(6), lat: ll.lat, lon: ll.lon };
-    savePrefs();
-    if (map.ready) buildMap();
+    if (!ll || g.length < 4) { $('st_msg').textContent = 'Type a grid of at least 4 characters, like DN09.'; return; }
+    setQth(ll.lat, ll.lon, '', 'from the grid square', fmtGrid(g));
+    $('st_msg').textContent = 'Saved.';
   });
+
+  // first time with no location saved: take a rough one from the internet
+  // connection so the map isn't centred somewhere random
+  async function autoQth() {
+    try {
+      const r = await ipLocate();
+      if (prefs.qth) return;
+      setQth(r.lat, r.lon, r.name, 'rough guess from the internet connection, set it properly in Settings');
+    } catch { }
+  }
+
+  // ---------------------------------------------------------------- tabs
+  function showTab(t) {
+    document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+    $('pane_control').hidden = t !== 'control';
+    $('pane_settings').hidden = t !== 'settings';
+    try { history.replaceState(null, '', t === 'settings' ? '#settings' : location.pathname); } catch { }
+  }
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  $('m_change').addEventListener('click', () => { showTab('settings'); $('st_addr').focus(); });
+  if (location.hash === '#settings') showTab('settings');
   $('m_bw').addEventListener('change', () => {
     const v = parseInt($('m_bw').value, 10);
     if (!(v >= 5 && v <= 180)) { $('m_bw').value = beamWidth(); return; }
@@ -939,7 +1187,7 @@
   const baseRender = render;
   render = function () { baseRender(); renderMapBeam(); };
 
-  loadPrefs().then(startMap);
+  loadPrefs().then(() => { renderQth(); if (!prefs.qth) autoQth(); startMap(); });
   poll();
 })();
 </script>

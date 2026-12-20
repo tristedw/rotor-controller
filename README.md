@@ -15,7 +15,9 @@ had its calibration hard coded. This one calibrates itself.
 | `firmware/rotor/rotor.ino` | Uno firmware: motion, safety, calibration, settings in EEPROM |
 | `server/rotor-server.ps1` | Station server: web panel on port 8450, N1MM UDP link |
 | `server/rotor-panel.html` | The control panel |
-| `server/update-panel.bat` | Pulls the latest panel from GitHub onto the station PC |
+| `server/update-panel.bat` | Pulls the latest panel from GitHub onto the station PC. Adds a desktop icon on first run and keeps itself current |
+| `server/cty.json` | Callsign prefix table for the map, built from AD1C's cty.dat |
+| `tools/make-cty.py` | Rebuilds `cty.json` from a fresh cty.dat |
 
 ## Wiring
 
@@ -56,12 +58,19 @@ half the error. CW and CCW coast differently, so they're tuned separately.
 The panel has a great circle map centred on the station (azimuthal
 equidistant), so a straight line out from the middle is the real beam path and
 the distance rings are true. Click anywhere and the rotor turns there. Shift
-click takes the long path. It also takes a grid square to point at, shows the
-beam width and live heading, and shades the night side for grey line.
+click takes the long path. The point box takes a callsign, grid square or place
+name. US calls use the licence address grid from callook.info, Canadian calls
+use the province from the call area, and everything else uses the cty.dat
+prefix. It also shows the beam width and live heading, and shades the night
+side for grey line.
 
-Station grid and beam width are saved with the presets in `rotor-prefs.json`.
-The map pulls d3 and the coastlines from jsdelivr, so it needs internet on the
-station PC. Everything else works without it.
+The station location is set in the Settings tab by address, by the PC's own
+location, or by grid. The first time the panel opens it takes a rough fix from
+the internet connection so the map isn't centred somewhere random. Location
+and beam width are saved with the presets in `rotor-prefs.json`.
+The map pulls d3 and the coastlines from jsdelivr, the prefix table from GitHub,
+and addresses from OpenStreetMap, so it needs internet on the station PC.
+Everything else works without it.
 
 ## Auto calibration
 
