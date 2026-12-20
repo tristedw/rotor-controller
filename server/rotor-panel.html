@@ -24,7 +24,7 @@
     --warn: #b4540f;
     --bad: #9a2f12;
     --radius-s: 6px;
-    --radius-l: 14px;
+    --radius-l: 8px;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -38,20 +38,17 @@
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
   h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin: 0; line-height: 1.2; }
   header p { margin: 2px 0 0; color: var(--soft); font-size: 14px; }
-  .status { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--plate); border: 1px solid var(--rule); font-size: 13px; color: var(--soft); white-space: nowrap; }
-  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); flex: none; }
-  .chip.ok i { background: var(--ok); }
-  .chip.run i { background: var(--signal); }
-  .chip.warn { color: var(--warn); border-color: #e2b58f; }
-  .chip.warn i { background: var(--warn); }
-  .chip b { font-weight: 500; color: var(--ink); }
+  .status { display: flex; gap: 6px 24px; flex-wrap: wrap; font-size: 14px; color: var(--soft); }
+  .st { white-space: nowrap; }
+  .st.ok { color: var(--ink); }
+  .st.run { color: var(--signal); font-weight: 500; }
+  .st.warn { color: var(--warn); font-weight: 500; }
 
   .notice { display: none; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: #fbeee3; border: 1px solid #e2b58f; color: #6b3208; border-radius: var(--radius-s); padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }
   .notice.show { display: flex; }
 
   /* the glass: dial on the left, readout on the right */
-  .display { background: var(--glass); color: var(--glass-ink); border-radius: var(--radius-l); box-shadow: inset 0 0 0 1px #000, inset 0 2px 14px rgba(0,0,0,.55), 0 1px 0 #fff; padding: 24px; display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 28px; align-items: center; }
+  .display { background: var(--glass); color: var(--glass-ink); border-radius: var(--radius-l); padding: 24px; display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 28px; align-items: center; }
   .dial { width: 100%; aspect-ratio: 1; display: block; cursor: crosshair; touch-action: none; }
   .dial text { font-family: "Poppins", sans-serif; fill: var(--glass-dim); }
   .dial .card { fill: var(--glass-ink); font-weight: 600; }
@@ -72,9 +69,9 @@
   .facts b { display: block; font-size: 18px; font-weight: 500; color: var(--glass-ink); }
 
   /* control deck */
-  .deck { margin-top: 22px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; }
+  .deck { margin-top: 22px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; }
   .tool { background: var(--plate); border: 1px solid var(--rule); border-radius: var(--radius-l); padding: 18px 22px 20px; }
-  h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
+  h2 { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
   .tool > p, .group > p { margin: 0 0 14px; color: var(--soft); font-size: 13px; }
   .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .row + .row { margin-top: 12px; }
@@ -101,13 +98,12 @@
   .jog { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
   .jog .btn { height: 44px; }
 
-  .steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
-  .steps li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--soft); }
-  .steps li i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--rule); flex: none; display: grid; place-items: center; font-style: normal; font-size: 11px; }
-  .steps li.done { color: var(--ink); }
-  .steps li.done i { border-color: var(--ok); background: var(--ok); color: #fff; }
-  .steps li.now { color: var(--ink); font-weight: 500; }
-  .steps li.now i { border-color: var(--signal); box-shadow: 0 0 0 3px rgba(240,106,29,.25); }
+  .steps { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--hair); }
+  .steps li { display: grid; grid-template-columns: 24px 1fr auto; align-items: baseline; padding: 6px 0 6px 8px; border-bottom: 1px solid var(--hair); font-size: 13.5px; color: var(--soft); }
+  .steps li i, .steps li em { font-style: normal; font-size: 12.5px; }
+  .steps li.done em { color: var(--ok); }
+  .steps li.now { color: var(--ink); font-weight: 500; box-shadow: inset 3px 0 0 var(--signal); }
+  .steps li.now em { color: var(--signal); }
 
   table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
   th { text-align: left; font-weight: 500; color: var(--soft); font-size: 12.5px; padding: 0 0 6px; border-bottom: 1px solid var(--rule); }
@@ -118,7 +114,7 @@
 
   /* settings */
   .settings { margin-top: 22px; background: var(--plate); border: 1px solid var(--rule); border-radius: var(--radius-l); display: grid; grid-template-columns: repeat(3, 1fr); }
-  .group { padding: 20px 22px 22px; border-left: 1px solid var(--rule); }
+  .group { padding: 18px 22px 20px; border-left: 1px solid var(--rule); }
   .group:first-child { border-left: 0; }
   .ctl { padding: 11px 0; border-top: 1px solid var(--hair); }
   .ctl:first-of-type { border-top: 0; }
@@ -140,7 +136,7 @@
   footer a { color: inherit; text-underline-offset: 3px; }
 
   /* map: great circle view centred on the station */
-  .mapbox { margin-top: 22px; background: var(--glass); color: var(--glass-ink); border-radius: var(--radius-l); box-shadow: inset 0 0 0 1px #000, inset 0 2px 14px rgba(0,0,0,.55), 0 1px 0 #fff; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+  .mapbox { margin-top: 22px; background: var(--glass); color: var(--glass-ink); border-radius: var(--radius-l); padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
   .mapwrap { position: relative; max-width: 640px; width: 100%; justify-self: center; }
   #map { width: 100%; aspect-ratio: 1; display: block; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
   #map path, #map line, #map circle { vector-effect: non-scaling-stroke; }
@@ -158,7 +154,7 @@
   .mapside > p { margin: 0 0 16px; color: var(--glass-dim); font-size: 13px; }
   .mblock { padding: 14px 0; border-top: 1px solid var(--glass-line); }
   .mblock .k { font-size: 12.5px; color: var(--glass-dim); margin-bottom: 4px; }
-  .mblock .big { font-size: 30px; font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+  .mblock .big { font-size: 22px; font-weight: 500; line-height: 1.15; }
   .mblock .big small { font-size: 14px; font-weight: 400; color: var(--glass-dim); margin-left: 10px; letter-spacing: 0; }
   .mblock .sub { font-size: 13px; color: var(--glass-dim); margin-top: 2px; }
   .mblock .sub b { color: var(--glass-ink); font-weight: 500; }
@@ -195,9 +191,9 @@
       <p>Yaesu G-450ADC at the remote station</p>
     </div>
     <div class="status">
-      <span class="chip" id="chip_link"><i></i>Connecting</span>
-      <span class="chip" id="chip_motion"><i></i><b>Idle</b></span>
-      <span class="chip" id="chip_cal"><i></i>Calibration</span>
+      <span class="st" id="chip_link">Connecting</span>
+      <span class="st" id="chip_motion">Idle</span>
+      <span class="st" id="chip_cal">Calibration</span>
     </div>
   </header>
 
@@ -238,7 +234,7 @@
   <section class="deck">
     <div class="tool">
       <h2>Turn</h2>
-      <p>Click the dial, pick a preset, or type a heading. Esc stops everything.</p>
+      <p>Click the dial or a preset, or type a heading. Esc stops it.</p>
       <form class="row" id="go_form">
         <input type="number" id="go_deg" min="0" max="359" step="1" inputmode="numeric" aria-label="Heading in degrees" placeholder="Heading">
         <button class="btn primary" type="submit">Turn</button>
@@ -254,7 +250,7 @@
 
     <div class="tool">
       <h2>Calibration</h2>
-      <p>Auto calibration sweeps the rotor stop to stop both ways and uses the motor's steady speed to straighten out the pot, then measures the coast each way. Takes about five minutes.</p>
+      <p>Runs stop to stop both ways and times the sweep to straighten out the pot, then measures the coast. About five minutes.</p>
       <div class="row">
         <button class="btn primary" id="cal_btn">Run auto calibration</button>
         <button class="btn" id="cal_abort" hidden>Abort</button>
@@ -265,7 +261,7 @@
         <input type="number" id="learn_deg" min="0" max="359" step="1" inputmode="numeric" style="width:84px">
         <button class="btn" id="learn_btn">Learn</button>
       </div>
-      <p class="hint">Do this with the rotor stopped at a few headings you know for sure. Your points always win over the sweep points near them, and survive a new auto calibration.</p>
+      <p class="hint">Stopped, at headings you know for sure. Your points beat the sweep and survive a recalibration.</p>
       <table>
         <thead><tr><th>Sensor</th><th>Travel</th><th>Heading</th><th>From</th><th></th></tr></thead>
         <tbody id="pts"></tbody>
@@ -306,16 +302,16 @@
       <div class="mapzoom">
         <button class="gbtn" id="m_in" aria-label="Zoom in">+</button>
         <button class="gbtn" id="m_out" aria-label="Zoom out">&minus;</button>
-        <button class="gbtn" id="m_home" aria-label="Reset zoom">&#8634;</button>
+        <button class="gbtn" id="m_home" aria-label="Fit the whole map">Fit</button>
       </div>
     </div>
 
     <div class="mapside">
       <h2>Map</h2>
-      <p>Click a spot and the antenna turns there. Shift click takes the long path. Scroll to zoom, drag to move around.</p>
+      <p>Click to turn there, shift click for the long path. Scroll zooms, drag moves.</p>
 
       <div class="mblock" aria-live="polite">
-        <div class="k">Under the cursor</div>
+        <div class="k">Cursor</div>
         <div class="big" id="m_hb">---&deg;</div>
         <div class="sub" id="m_hs">Move over the map</div>
       </div>
@@ -356,19 +352,17 @@
   <section class="settings" aria-label="Settings">
     <div class="group">
       <h2>Geometry</h2>
-      <p>How this rotor is mounted.</p>
       <div class="ctl"><div class="row"><label for="s_range">Travel, stop to stop</label><span class="unit"><input type="number" id="s_range" data-key="RANGE" min="90" max="540">deg</span></div><p class="hint">450 for a G-450ADC, 360 for a G-450A.</p></div>
       <div class="ctl"><div class="row"><label for="s_start">Heading at the CCW stop</label><span class="unit"><input type="number" id="s_start" data-key="START" min="0" max="359">deg</span></div><p class="hint">0 if full left points north, 180 for a south stop.</p></div>
       <div class="ctl"><div class="row"><label for="s_margin">Soft limit inside each stop</label><span class="unit"><input type="number" id="s_margin" data-key="MARGIN" min="0" max="30">deg</span></div></div>
       <div class="ctl"><div class="row"><label for="s_ovl">Overlap</label>
         <select id="s_ovl" data-key="OVL"><option value="0">Take the shortest way</option><option value="1">Stay out of the overlap</option></select></div>
-        <p class="hint">The striped part of the dial can be reached two ways.</p></div>
+        <p class="hint">The striped part can be reached two ways.</p></div>
     </div>
     <div class="group">
       <h2>Motion</h2>
-      <p>How turns start and stop. Auto calibration sets the stop lead.</p>
       <div class="ctl"><div class="row"><label for="s_leadcw">Stop early turning CW</label><span class="unit"><input type="number" id="s_leadcw" data-key="LEADCW" data-scale="10" min="-5" max="15" step="0.1">deg</span></div></div>
-      <div class="ctl"><div class="row"><label for="s_leadccw">Stop early turning CCW</label><span class="unit"><input type="number" id="s_leadccw" data-key="LEADCCW" data-scale="10" min="-5" max="15" step="0.1">deg</span></div><p class="hint">Covers the coast after the motor cuts out. Each direction is tuned on its own.</p></div>
+      <div class="ctl"><div class="row"><label for="s_leadccw">Stop early turning CCW</label><span class="unit"><input type="number" id="s_leadccw" data-key="LEADCCW" data-scale="10" min="-5" max="15" step="0.1">deg</span></div><p class="hint">Covers the coast after the motor cuts out. Auto calibration sets both.</p></div>
       <div class="ctl"><div class="row"><label for="s_tune">Self tune after each turn</label>
         <select id="s_tune" data-key="TUNE"><option value="1">On</option><option value="0">Off</option></select></div>
         <p class="hint">Checks where it really stopped and nudges the stop for that direction. <span id="last_err"></span></p></div>
@@ -378,8 +372,7 @@
     </div>
     <div class="group">
       <h2>Sensor and safety</h2>
-      <p>Auto calibration sets the motor offset too.</p>
-      <div class="ctl"><div class="row"><label for="s_runoff">Reading shift while running</label><span class="unit"><input type="number" id="s_runoff" data-key="RUNOFF" min="-50" max="50">counts</span></div><p class="hint">The pot reads high while the motor pulls current. This takes it back off.</p></div>
+      <div class="ctl"><div class="row"><label for="s_runoff">Reading shift while running</label><span class="unit"><input type="number" id="s_runoff" data-key="RUNOFF" min="-50" max="50">counts</span></div><p class="hint">The pot reads high while the motor pulls current. Set by auto calibration.</p></div>
       <div class="ctl"><div class="row"><label for="s_avg">Samples per reading</label><span class="unit"><input type="number" id="s_avg" data-key="AVG" min="1" max="64"></span></div><p class="hint">Highest and lowest get thrown out, the rest are averaged.</p></div>
       <div class="ctl"><div class="row"><label for="s_filt">Rolling average</label><span class="unit"><input type="number" id="s_filt" data-key="FILT" min="1" max="32">readings</span></div><p class="hint">Each reading is 20 ms. More is steadier, fewer reacts faster.</p></div>
       <div class="ctl"><div class="row"><label for="s_stall">Call it stalled after</label><span class="unit"><input type="number" id="s_stall" data-key="STALL" min="1000" max="20000" step="250">ms</span></div><p class="hint">No movement for this long stops the motor and lights the fault LED.</p></div>
@@ -627,14 +620,14 @@
     box.innerHTML = CAL_STEPS.map((t, i) => {
       const n = i + 1;
       const cls = calDone || n < ph ? 'done' : n === ph ? 'now' : '';
-      return `<li class="${cls}"><i>${cls === 'done' ? '&#10003;' : n}</i>${t}</li>`;
+      return `<li class="${cls}"><i>${n}</i>${t}<em>${cls === 'done' ? 'done' : cls === 'now' ? 'running' : ''}</em></li>`;
     }).join('');
   }
 
   function setChip(id, cls, html) {
     const c = $(id);
-    c.className = 'chip ' + cls;
-    c.innerHTML = '<i></i>' + html;
+    c.className = 'st ' + cls;
+    c.innerHTML = html;
   }
 
   function render() {
@@ -673,7 +666,7 @@
 
     const motion = st.st === 'wait' ? ['run', 'Waiting to reverse'] : running ? ['run', st.st === 'cw' ? 'Turning CW' : 'Turning CCW'] : ['ok', 'Stopped'];
     if (st.fault) motion.splice(0, 2, 'warn', 'Fault: ' + st.msg);
-    setChip('chip_motion', motion[0], `<b>${motion[1]}</b>`);
+    setChip('chip_motion', motion[0], motion[1]);
     setChip('chip_cal', st.cal ? 'ok' : 'warn', st.mode === 3 ? 'Calibrating' : st.cal ? 'Calibrated' : 'Not calibrated');
 
     if (st.fault) {

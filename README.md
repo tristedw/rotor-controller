@@ -15,6 +15,7 @@ had its calibration hard coded. This one calibrates itself.
 | `firmware/rotor/rotor.ino` | Uno firmware: motion, safety, calibration, settings in EEPROM |
 | `server/rotor-server.ps1` | Station server: web panel on port 8450, N1MM UDP link |
 | `server/rotor-panel.html` | The control panel |
+| `server/update-panel.bat` | Pulls the latest panel from GitHub onto the station PC |
 
 ## Wiring
 
