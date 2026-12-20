@@ -139,7 +139,38 @@
   footer strong { color: var(--ink); font-weight: 600; }
   footer a { color: inherit; text-underline-offset: 3px; }
 
+  /* map: great circle view centred on the station */
+  .mapbox { margin-top: 22px; background: var(--glass); color: var(--glass-ink); border-radius: var(--radius-l); box-shadow: inset 0 0 0 1px #000, inset 0 2px 14px rgba(0,0,0,.55), 0 1px 0 #fff; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+  .mapwrap { position: relative; max-width: 640px; width: 100%; justify-self: center; }
+  #map { width: 100%; aspect-ratio: 1; display: block; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #map path, #map line, #map circle { vector-effect: non-scaling-stroke; }
+  #map text { font-family: "Poppins", sans-serif; fill: var(--glass-dim); pointer-events: none; }
+  #map text.card { fill: var(--glass-ink); font-weight: 600; }
+  #map:focus-visible { outline: 3px solid rgba(240,106,29,.45); outline-offset: 4px; border-radius: 50%; }
+  .mapzoom { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; }
+  .gbtn { font: 500 14px "Poppins", sans-serif; color: var(--glass-ink); background: #0b161d; border: 1px solid var(--glass-line); border-radius: var(--radius-s); height: 34px; min-width: 34px; padding: 0 12px; cursor: pointer; }
+  .gbtn:hover { border-color: var(--glass-dim); }
+  .gbtn.hot { background: var(--signal); border-color: var(--signal); color: #fff; }
+  .gbtn.hot:hover { background: #d85a12; }
+  .gbtn:disabled { opacity: .4; cursor: default; }
+  .mapmsg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 18%; font-size: 14px; color: var(--glass-dim); pointer-events: none; }
+  .mapside h2 { color: var(--glass-ink); }
+  .mapside > p { margin: 0 0 16px; color: var(--glass-dim); font-size: 13px; }
+  .mblock { padding: 14px 0; border-top: 1px solid var(--glass-line); }
+  .mblock .k { font-size: 12.5px; color: var(--glass-dim); margin-bottom: 4px; }
+  .mblock .big { font-size: 30px; font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+  .mblock .big small { font-size: 14px; font-weight: 400; color: var(--glass-dim); margin-left: 10px; letter-spacing: 0; }
+  .mblock .sub { font-size: 13px; color: var(--glass-dim); margin-top: 2px; }
+  .mblock .sub b { color: var(--glass-ink); font-weight: 500; }
+  .mblock .row { gap: 8px; }
+  .mblock .row + .row { margin-top: 8px; }
+  .mblock label { font-size: 13.5px; font-weight: 500; }
+  .mblock input { font: 400 14px "Poppins", sans-serif; color: var(--glass-ink); background: #0b161d; border: 1px solid var(--glass-line); border-radius: var(--radius-s); height: 34px; padding: 0 10px; width: 110px; text-transform: none; }
+  .mblock input:focus-visible { outline: 3px solid rgba(240,106,29,.45); outline-offset: 1px; }
+  .mblock .warn { color: #f0a46a; }
+
   @media (max-width: 900px) {
+    .mapbox { grid-template-columns: 1fr; }
     .display { grid-template-columns: 1fr; justify-items: center; }
     .readout { justify-self: stretch; }
     .deck { grid-template-columns: 1fr; }
@@ -240,6 +271,85 @@
         <tbody id="pts"></tbody>
       </table>
       <div class="row" style="margin-top:12px"><button class="btn danger" id="clear_pts">Clear all points</button></div>
+    </div>
+  </section>
+
+  <section class="mapbox" aria-label="Great circle map">
+    <div class="mapwrap">
+      <svg id="map" viewBox="-320 -320 640 640" tabindex="0" aria-label="Great circle map centred on the station. Click a spot to turn the antenna there.">
+        <defs><clipPath id="m_clip"><circle r="290"/></clipPath></defs>
+        <g id="m_z">
+          <g clip-path="url(#m_clip)">
+            <circle r="290" fill="#0b161d"/>
+            <path id="m_grat" fill="none" stroke="#13252f" stroke-width="1"/>
+            <path id="m_land" fill="#1b3140" stroke="#2f5163" stroke-width="0.8"/>
+            <path id="m_borders" fill="none" stroke="#2a4858" stroke-width="0.6"/>
+            <path id="m_night" fill="#000" fill-opacity="0.32"/>
+            <g id="m_rings"></g>
+            <path id="m_beam" fill="#f06a1d" fill-opacity="0.16" stroke="none"/>
+            <line id="m_beamline" x1="0" y1="0" x2="0" y2="-290" stroke="#f06a1d" stroke-width="2"/>
+            <line id="m_tgt" x1="0" y1="0" x2="0" y2="-290" stroke="#cfe3ea" stroke-width="1.5" stroke-dasharray="5 6" opacity="0"/>
+            <line id="m_pinline" stroke="#cfe3ea" stroke-width="1" stroke-opacity="0.55" opacity="0"/>
+            <line id="m_pinlong" stroke="#cfe3ea" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="2 5" opacity="0"/>
+          </g>
+          <circle r="290" fill="none" stroke="#1d3340" stroke-width="2"/>
+          <g id="m_rim"></g>
+          <g id="m_pin" opacity="0">
+            <circle class="sz" data-r="9" r="9" fill="none" stroke="#cfe3ea" stroke-width="1.5"/>
+            <circle class="sz" data-r="3" r="3" fill="#cfe3ea"/>
+          </g>
+          <g id="m_cur" opacity="0"><circle class="sz" data-r="5" r="5" fill="none" stroke="#f06a1d" stroke-width="1.5"/></g>
+          <circle class="sz" data-r="5" r="5" fill="#0f1c24" stroke="#f06a1d" stroke-width="2.5"/>
+        </g>
+      </svg>
+      <div class="mapmsg" id="m_msg">Loading the map</div>
+      <div class="mapzoom">
+        <button class="gbtn" id="m_in" aria-label="Zoom in">+</button>
+        <button class="gbtn" id="m_out" aria-label="Zoom out">&minus;</button>
+        <button class="gbtn" id="m_home" aria-label="Reset zoom">&#8634;</button>
+      </div>
+    </div>
+
+    <div class="mapside">
+      <h2>Map</h2>
+      <p>Click a spot and the antenna turns there. Shift click takes the long path. Scroll to zoom, drag to move around.</p>
+
+      <div class="mblock" aria-live="polite">
+        <div class="k">Under the cursor</div>
+        <div class="big" id="m_hb">---&deg;</div>
+        <div class="sub" id="m_hs">Move over the map</div>
+      </div>
+
+      <div class="mblock">
+        <div class="k">Pin</div>
+        <div class="big" id="m_pb">none</div>
+        <div class="sub" id="m_ps">Click the map or type a grid square</div>
+        <div class="row" style="margin-top:10px">
+          <button class="gbtn" id="m_short" disabled>Turn short path</button>
+          <button class="gbtn" id="m_long" disabled>Turn long path</button>
+        </div>
+      </div>
+
+      <form class="mblock" id="m_gridform">
+        <div class="row">
+          <label for="m_grid">Point at grid</label>
+          <input id="m_grid" type="text" maxlength="8" placeholder="JO62" autocomplete="off" spellcheck="false">
+          <button class="gbtn hot" type="submit">Turn</button>
+        </div>
+      </form>
+
+      <form class="mblock" id="m_qthform">
+        <div class="row">
+          <label for="m_qth">Station grid</label>
+          <input id="m_qth" type="text" maxlength="8" autocomplete="off" spellcheck="false">
+          <button class="gbtn" type="submit">Save</button>
+        </div>
+        <div class="row">
+          <label for="m_bw">Beam width</label>
+          <span class="unit" style="color:var(--glass-dim)"><input id="m_bw" type="number" min="5" max="180" step="5" style="width:76px">deg</span>
+        </div>
+        <div class="sub" id="m_qthinfo"></div>
+      </form>
     </div>
   </section>
 
@@ -600,7 +710,243 @@
     setTimeout(poll, 250);
   }
 
-  loadPrefs();
+  // ------------------------------------------------------------ map
+  // azimuthal equidistant centred on the station: every straight line out of
+  // the middle is a great circle, so screen angle = beam heading and screen
+  // radius = distance. d3 and the coastlines come off jsdelivr.
+  const MAP_R = 290, EARTH_KM = 6371, HALF_KM = Math.PI * EARTH_KM;
+  const DEG = Math.PI / 180;
+  const DEFAULT_QTH = { grid: 'DN09gv', lat: 49.8958, lon: -119.4583 };
+  const map = { ready: false, proj: null, path: null, land: null, borders: null, k: 1, pin: null, zoom: null };
+
+  function qth() { return prefs.qth && isFinite(prefs.qth.lat) ? prefs.qth : DEFAULT_QTH; }
+  function beamWidth() { const b = +prefs.bw; return b >= 5 && b <= 180 ? b : 60; }
+
+  function gridToLL(g) {
+    g = (g || '').trim().toUpperCase();
+    if (!/^[A-R]{2}(\d\d([A-X]{2}(\d\d)?)?)?$/.test(g)) return null;
+    let lon = -180 + (g.charCodeAt(0) - 65) * 20, lat = -90 + (g.charCodeAt(1) - 65) * 10, w = 20, h = 10;
+    if (g.length >= 4) { w = 2; h = 1; lon += +g[2] * 2; lat += +g[3]; }
+    if (g.length >= 6) { w = 2 / 24; h = 1 / 24; lon += (g.charCodeAt(4) - 65) * w; lat += (g.charCodeAt(5) - 65) * h; }
+    if (g.length >= 8) { w /= 10; h /= 10; lon += +g[6] * w; lat += +g[7] * h; }
+    return { lat: lat + h / 2, lon: lon + w / 2 };
+  }
+  function llToGrid(lat, lon) {
+    lon = Math.min(179.9999, Math.max(-180, lon)) + 180;
+    lat = Math.min(89.9999, Math.max(-90, lat)) + 90;
+    let s = String.fromCharCode(65 + Math.floor(lon / 20), 65 + Math.floor(lat / 10));
+    lon %= 20; lat %= 10;
+    s += Math.floor(lon / 2) + '' + Math.floor(lat);
+    lon %= 2; lat %= 1;
+    return s + String.fromCharCode(97 + Math.floor(lon * 12), 97 + Math.floor(lat * 24));
+  }
+  function bearingTo(lat, lon) {
+    const q = qth(), p1 = q.lat * DEG, p2 = lat * DEG, dl = (lon - q.lon) * DEG;
+    const b = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl));
+    return (b / DEG + 360) % 360;
+  }
+  function distTo(lat, lon) {
+    const q = qth(), p1 = q.lat * DEG, p2 = lat * DEG;
+    const a = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((lon - q.lon) * DEG / 2) ** 2;
+    return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+  const km = d => Math.round(d).toLocaleString('en-CA') + ' km';
+  const d3pad = b => String(Math.round(b) % 360).padStart(3, '0');
+  const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(2)}${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}${lon >= 0 ? 'E' : 'W'}`;
+
+  // static parts: distance rings, spokes and the bearing scale round the rim
+  (function drawMapFrame() {
+    let s = '';
+    for (const d of [2500, 5000, 7500, 10000, 12500, 15000, 17500]) {
+      const r = d / HALF_KM * MAP_R, major = d % 5000 === 0;
+      s += `<circle r="${r.toFixed(1)}" fill="none" stroke="${major ? '#2a4554' : '#1a2f3b'}" stroke-width="1" stroke-dasharray="${major ? '' : '2 4'}"/>`;
+      if (major) s += `<text class="mt" data-fs="10" x="4" y="${(-r - 3).toFixed(1)}" font-size="10">${(d / 1000)}k km</text>`;
+    }
+    for (let a = 0; a < 360; a += 30) {
+      const [x, y] = polar(a, MAP_R);
+      s += `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#16293a" stroke-width="1"/>`;
+    }
+    $('m_rings').innerHTML = s;
+    let r = '';
+    for (let a = 0; a < 360; a += 5) {
+      const big = a % 30 === 0, mid = a % 10 === 0;
+      const [x1, y1] = polar(a, MAP_R + 1), [x2, y2] = polar(a, MAP_R + (big ? 10 : mid ? 7 : 4));
+      r += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${big ? '#4d6672' : '#2a4554'}" stroke-width="${big ? 1.5 : 1}"/>`;
+    }
+    for (let a = 0; a < 360; a += 30) {
+      const card = a % 90 === 0, [x, y] = polar(a, MAP_R + 21);
+      r += `<text class="mt${card ? ' card' : ''}" data-fs="${card ? 14 : 10}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${card ? 14 : 10}">${card ? 'NESW'[a / 90] : a}</text>`;
+    }
+    $('m_rim').innerHTML = r;
+  })();
+
+  function setBeam() {
+    const bw = beamWidth(), [x1, y1] = polar(-bw / 2, MAP_R + 2), [x2, y2] = polar(bw / 2, MAP_R + 2);
+    $('m_beam').setAttribute('d', `M0,0 L${x1.toFixed(1)},${y1.toFixed(1)} A${MAP_R + 2},${MAP_R + 2} 0 ${bw > 180 ? 1 : 0} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z`);
+  }
+
+  // sub solar point, good to a fraction of a degree, for the night shading
+  function subSolar(t) {
+    const n = (t - Date.UTC(2000, 0, 1, 12)) / 864e5;
+    const L = 280.46 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * DEG;
+    const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * DEG, eps = (23.439 - 4e-7 * n) * DEG;
+    const dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+    const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / DEG;
+    const gmst = 280.46061837 + 360.98564736629 * n;
+    return [((ra - gmst) % 360 + 540) % 360 - 180, dec / DEG];
+  }
+  function drawNight() {
+    if (!map.ready) return;
+    const [lon, lat] = subSolar(Date.now());
+    $('m_night').setAttribute('d', map.path(d3.geoCircle().center([lon + 180, -lat]).radius(90)()) || '');
+  }
+
+  function drawPin() {
+    const p = map.pin, on = !!(p && map.ready);
+    ['m_pin', 'm_pinline', 'm_pinlong'].forEach(id => $(id).setAttribute('opacity', on ? 1 : 0));
+    $('m_short').disabled = $('m_long').disabled = !p;
+    if (!p) { $('m_pb').textContent = 'none'; $('m_ps').textContent = 'Click the map or type a grid square'; return; }
+    const b = bearingTo(p.lat, p.lon), d = distTo(p.lat, p.lon);
+    $('m_pb').innerHTML = `${d3pad(b)}&deg;<small>long path ${d3pad(b + 180)}&deg;</small>`;
+    $('m_ps').innerHTML = `<b>${p.grid}</b>, ${km(d)}, ${fmtLL(p.lat, p.lon)}`;
+    if (!on) return;
+    const xy = map.proj([p.lon, p.lat]);
+    if (!xy) return;
+    $('m_pin').setAttribute('transform', `translate(${xy[0].toFixed(1)},${xy[1].toFixed(1)})`);
+    const [lx, ly] = polar(b + 180, MAP_R);
+    Object.entries({ x1: 0, y1: 0, x2: xy[0], y2: xy[1] }).forEach(([k, v]) => $('m_pinline').setAttribute(k, v));
+    Object.entries({ x1: 0, y1: 0, x2: lx, y2: ly }).forEach(([k, v]) => $('m_pinlong').setAttribute(k, v));
+  }
+  function setPin(lat, lon, grid) {
+    map.pin = { lat, lon, grid: grid || llToGrid(lat, lon) };
+    drawPin();
+  }
+
+  function buildMap() {
+    const q = qth();
+    map.proj = d3.geoAzimuthalEquidistant().rotate([-q.lon, -q.lat]).scale(MAP_R / Math.PI)
+      .translate([0, 0]).clipAngle(180 - 1e-3).precision(0.3);
+    map.path = d3.geoPath(map.proj);
+    $('m_grat').setAttribute('d', map.path(d3.geoGraticule10()) || '');
+    $('m_land').setAttribute('d', map.land ? map.path(map.land) || '' : '');
+    $('m_borders').setAttribute('d', map.borders ? map.path(map.borders) || '' : '');
+    drawNight();
+    drawPin();
+    $('m_qth').value = q.grid;
+    $('m_bw').value = beamWidth();
+    $('m_qthinfo').innerHTML = prefs.qth
+      ? `${fmtLL(q.lat, q.lon)}. The map is centred here.`
+      : `<span class="warn">Using Kelowna until you save the station's grid.</span>`;
+  }
+
+  function pointToLL(ev) {
+    const [x, y] = d3.pointer(ev, $('m_z'));
+    if (Math.hypot(x, y) > MAP_R) return null;
+    const ll = map.proj.invert([x, y]);
+    return ll && isFinite(ll[0]) ? { lon: ll[0], lat: ll[1], x, y } : null;
+  }
+
+  function hookMap() {
+    const svg = d3.select('#map');
+    map.zoom = d3.zoom().scaleExtent([1, 12]).translateExtent([[-320, -320], [320, 320]])
+      .on('zoom', ev => {
+        const t = ev.transform;
+        $('m_z').setAttribute('transform', t);
+        map.k = t.k;
+        document.querySelectorAll('#map .mt').forEach(e => e.setAttribute('font-size', (e.dataset.fs / t.k).toFixed(2)));
+        document.querySelectorAll('#map .sz').forEach(e => e.setAttribute('r', (e.dataset.r / t.k).toFixed(2)));
+      });
+    svg.call(map.zoom).on('dblclick.zoom', null);
+    $('m_in').addEventListener('click', () => svg.transition().duration(200).call(map.zoom.scaleBy, 1.6));
+    $('m_out').addEventListener('click', () => svg.transition().duration(200).call(map.zoom.scaleBy, 1 / 1.6));
+    $('m_home').addEventListener('click', () => svg.transition().duration(250).call(map.zoom.transform, d3.zoomIdentity));
+
+    $('map').addEventListener('pointermove', ev => {
+      const p = pointToLL(ev);
+      if (!p) { $('m_cur').setAttribute('opacity', 0); $('m_hb').innerHTML = '---&deg;'; $('m_hs').textContent = 'Move over the map'; return; }
+      $('m_cur').setAttribute('opacity', 1);
+      $('m_cur').setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
+      const b = bearingTo(p.lat, p.lon);
+      $('m_hb').innerHTML = `${d3pad(b)}&deg;<small>long ${d3pad(b + 180)}&deg;</small>`;
+      $('m_hs').innerHTML = `<b>${llToGrid(p.lat, p.lon)}</b>, ${km(distTo(p.lat, p.lon))}`;
+    });
+    $('map').addEventListener('pointerleave', () => $('m_cur').setAttribute('opacity', 0));
+    $('map').addEventListener('click', ev => {
+      const p = pointToLL(ev);
+      if (!p) return;
+      setPin(p.lat, p.lon);
+      const b = bearingTo(p.lat, p.lon);
+      turnTo(ev.shiftKey ? b + 180 : b);
+    });
+    setInterval(drawNight, 60000);
+  }
+
+  $('m_short').addEventListener('click', () => { if (map.pin) turnTo(bearingTo(map.pin.lat, map.pin.lon)); });
+  $('m_long').addEventListener('click', () => { if (map.pin) turnTo(bearingTo(map.pin.lat, map.pin.lon) + 180); });
+  $('m_gridform').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const g = $('m_grid').value.trim(), ll = gridToLL(g);
+    if (!ll) { flash('Type a grid square like JO62 or JO62qm.'); return; }
+    setPin(ll.lat, ll.lon, g.slice(0, 2).toUpperCase() + g.slice(2, 4) + g.slice(4, 6).toLowerCase() + g.slice(6));
+    turnTo(bearingTo(ll.lat, ll.lon));
+  });
+  $('m_qthform').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const g = $('m_qth').value.trim(), ll = gridToLL(g);
+    if (!ll || g.length < 4) { flash('Type the station grid, at least 4 characters like DN09.'); return; }
+    prefs.qth = { grid: g.slice(0, 2).toUpperCase() + g.slice(2, 4) + g.slice(4, 6).toLowerCase() + g.slice(6), lat: ll.lat, lon: ll.lon };
+    savePrefs();
+    if (map.ready) buildMap();
+  });
+  $('m_bw').addEventListener('change', () => {
+    const v = parseInt($('m_bw').value, 10);
+    if (!(v >= 5 && v <= 180)) { $('m_bw').value = beamWidth(); return; }
+    prefs.bw = v; savePrefs(); setBeam();
+  });
+
+  function loadScript(src) {
+    return new Promise((ok, bad) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = bad;
+      document.head.appendChild(s);
+    });
+  }
+  async function startMap() {
+    setBeam();
+    try {
+      await loadScript('https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js');
+    } catch {
+      $('m_msg').textContent = 'The map needs internet on the station PC to load. Everything else still works.';
+      return;
+    }
+    map.ready = true;
+    hookMap();
+    buildMap();
+    $('m_msg').textContent = '';
+    try {
+      const w = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')).json();
+      map.land = topojson.feature(w, w.objects.land);
+      map.borders = topojson.mesh(w, w.objects.countries, (a, b) => a !== b);
+      buildMap();
+    } catch {
+      $('m_msg').textContent = 'Coastlines did not load. Bearings still work.';
+    }
+  }
+
+  function renderMapBeam() {
+    if (!st) return;
+    $('m_beam').setAttribute('transform', `rotate(${st.az})`);
+    $('m_beamline').setAttribute('transform', `rotate(${st.az})`);
+    if (cfg && st.tgt >= 0) {
+      $('m_tgt').setAttribute('opacity', 1);
+      $('m_tgt').setAttribute('transform', `rotate(${headingOf(st.tgt)})`);
+    } else $('m_tgt').setAttribute('opacity', 0);
+  }
+  const baseRender = render;
+  render = function () { baseRender(); renderMapBeam(); };
+
+  loadPrefs().then(startMap);
   poll();
 })();
 </script>

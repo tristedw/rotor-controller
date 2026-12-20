@@ -50,6 +50,18 @@ near it and survives the next auto calibration.
 checks how far off it ended up, and nudges the stop lead for that direction by
 half the error. CW and CCW coast differently, so they're tuned separately.
 
+## Map
+
+The panel has a great circle map centred on the station (azimuthal
+equidistant), so a straight line out from the middle is the real beam path and
+the distance rings are true. Click anywhere and the rotor turns there. Shift
+click takes the long path. It also takes a grid square to point at, shows the
+beam width and live heading, and shades the night side for grey line.
+
+Station grid and beam width are saved with the presets in `rotor-prefs.json`.
+The map pulls d3 and the coastlines from jsdelivr, so it needs internet on the
+station PC. Everything else works without it.
+
 ## Auto calibration
 
 About five minutes, all from the panel or `CAL`:
