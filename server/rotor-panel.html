@@ -1071,9 +1071,13 @@
     } catch { return ''; }
   }
   async function ipLocate() {
-    const j = await (await fetch('https://ipapi.co/json/')).json();
-    if (!isFinite(j.latitude) || !isFinite(j.longitude)) throw new Error('no fix');
-    return { lat: j.latitude, lon: j.longitude, name: [j.city, j.region].filter(Boolean).join(', ') };
+    for (const url of ['https://ipwho.is/', 'https://ipapi.co/json/']) {
+      try {
+        const j = await (await fetch(url)).json();
+        if (isFinite(j.latitude) && isFinite(j.longitude)) return { lat: +j.latitude, lon: +j.longitude, name: [j.city, j.region].filter(Boolean).join(', ') };
+      } catch { }
+    }
+    throw new Error('no fix');
   }
 
   $('st_addr_form').addEventListener('submit', async ev => {
